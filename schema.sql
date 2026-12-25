@@ -1,0 +1,12 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE suppliers(supplier_id INTEGER PRIMARY KEY, supplier_name TEXT NOT NULL, contracted INTEGER NOT NULL CHECK(contracted IN(0,1)));
+CREATE TABLE departments(department_id INTEGER PRIMARY KEY, department_name TEXT NOT NULL, annual_budget INTEGER NOT NULL CHECK(annual_budget>0));
+CREATE TABLE products(product_id INTEGER PRIMARY KEY, category TEXT NOT NULL, standard_price INTEGER NOT NULL CHECK(standard_price>0));
+CREATE TABLE purchase_orders(po_id INTEGER PRIMARY KEY, supplier_id INTEGER NOT NULL REFERENCES suppliers, department_id INTEGER NOT NULL REFERENCES departments, order_date TEXT NOT NULL, expected_delivery TEXT NOT NULL, actual_delivery TEXT NOT NULL, CHECK(expected_delivery>=order_date AND actual_delivery>=order_date));
+CREATE TABLE purchase_order_items(item_id INTEGER PRIMARY KEY, po_id INTEGER NOT NULL REFERENCES purchase_orders, product_id INTEGER NOT NULL REFERENCES products, quantity INTEGER NOT NULL CHECK(quantity>0), unit_price INTEGER NOT NULL CHECK(unit_price>0), contract_price INTEGER NOT NULL CHECK(contract_price>0));
+CREATE TABLE invoices(invoice_id INTEGER PRIMARY KEY, po_id INTEGER NOT NULL UNIQUE REFERENCES purchase_orders, invoice_amount INTEGER NOT NULL CHECK(invoice_amount>0), due_date TEXT NOT NULL);
+CREATE TABLE payments(payment_id INTEGER PRIMARY KEY, invoice_id INTEGER NOT NULL REFERENCES invoices, payment_amount INTEGER NOT NULL CHECK(payment_amount>0), payment_date TEXT NOT NULL);
+CREATE INDEX idx_orders_date ON purchase_orders(order_date);
+CREATE INDEX idx_orders_supplier ON purchase_orders(supplier_id);
+CREATE INDEX idx_items_po ON purchase_order_items(po_id);
+CREATE INDEX idx_payments_invoice ON payments(invoice_id);

@@ -1,0 +1,38 @@
+{
+  "rows": 108710,
+  "tables": {
+    "suppliers": 200,
+    "departments": 10,
+    "products": 500,
+    "purchase_orders": 20000,
+    "purchase_order_items": 50000,
+    "invoices": 20000,
+    "payments": 18000
+  },
+  "analyses": 12,
+  "total_spend_inr": 546465572.32,
+  "outstanding_inr": 54043701.25,
+  "on_time_delivery_pct": 80.045,
+  "late_payment_pct": 73.06666666666666,
+  "price_variance_inr": 13160874.25,
+  "unpaid_invoices": 2000,
+  "foreign_key_violations": 0,
+  "reconciliation_difference_paise": 0,
+  "supplier_comparison": {
+    "contracted_suppliers": 101,
+    "other_suppliers": 99,
+    "contracted_mean": 0.14846578322609116,
+    "other_mean": 0.2529366392144114,
+    "difference": -0.10447085598832023,
+    "ci_95": [
+      -0.11540773086599958,
+      -0.09353398111064089
+    ],
+    "p_value": 6.433295059048211e-46
+  },
+  "ingestion": {
+    "raw_item_rows": 50250,
+    "duplicate_rows_removed": 250,
+    "clean_item_rows": 50000
+  }
+}

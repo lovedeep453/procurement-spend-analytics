@@ -1,5 +1,7 @@
 """Reproducible synthetic procurement warehouse. All money in integer paise."""
 import sqlite3
+import json
+import tempfile
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -30,9 +32,28 @@ def build(path="procurement.db", seed=42):
     assert set(items.po_id)<=set(orders.po_id)
     assert set(payments.invoice_id)<=set(invoices.invoice_id)
     assert invoices.invoice_amount.sum()==(items.quantity*items.unit_price).sum()
-    with sqlite3.connect(path) as db:
-        for name,df in tables.items(): df.to_sql(name,db,if_exists="replace",index=False)
-        db.executescript(Path(__file__).with_name("views.sql").read_text())
+    # Simulate exact duplicate rows during ingestion; never silently drop conflicting keys.
+    raw_items=pd.concat([items,items.sample(250,random_state=seed)],ignore_index=True)
+    clean_items=raw_items.drop_duplicates()
+    if not clean_items.item_id.is_unique:
+        raise ValueError("Conflicting item IDs")
+    tables["purchase_order_items"]=clean_items
+    target=Path(path).resolve()
+    target.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+        staged=Path(tmp)/"warehouse.db"
+        with sqlite3.connect(staged) as db:
+            db.executescript(Path(__file__).with_name("schema.sql").read_text())
+            for name,df in tables.items():
+                df.to_sql(name,db,if_exists="append",index=False)
+            db.executescript(Path(__file__).with_name("views.sql").read_text())
+            if db.execute("PRAGMA foreign_key_check").fetchall():
+                raise ValueError("Foreign key violations")
+            if db.execute("SELECT SUM(amount) FROM spend").fetchone()!=db.execute("SELECT SUM(invoice_amount) FROM invoices").fetchone():
+                raise ValueError("Invoice reconciliation failed")
+        staged.replace(target)
+    audit={"raw_item_rows":len(raw_items),"duplicate_rows_removed":len(raw_items)-len(clean_items),"clean_item_rows":len(clean_items)}
+    target.with_suffix(".audit.json").write_text(json.dumps(audit,indent=2)+"\n")
     return {k:len(v) for k,v in tables.items()}
 
 if __name__=="__main__": print(build())
