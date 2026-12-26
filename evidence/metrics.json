@@ -1,0 +1,28 @@
+{
+    "total_records": 15646659,
+    "table_counts": {
+        "purchases": 2372474,
+        "vendor_invoices": 5543,
+        "purchase_prices": 12261,
+        "sales": 12825363,
+        "begin_inventory": 206529,
+        "end_inventory": 224489
+    },
+    "total_procurement_spend": 321900765.53,
+    "monthly_spend_validated": true,
+    "supplier_spend_validated": true,
+    "reconciliation": {
+        "RECONCILED": 4207,
+        "REVIEW_REQUIRED": 1336
+    },
+    "total_sales_revenue": 452062952.02,
+    "profitability_revenue_coverage_pct": 99.92378878904798,
+    "inventory_classification": {
+        "Fast Moving": 86084,
+        "Moderate": 52471,
+        "Slow Moving": 34597,
+        "Missing Snapshot": 31553,
+        "No Recorded Sales": 1489,
+        "Review Required": 335
+    }
+}
